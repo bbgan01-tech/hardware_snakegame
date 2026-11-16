@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMPUTER ADVENTURE: ตะลุยบันไดงู พิชิตโลกคอมพิวเตอร์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<main>
+
+  <!-- 4.1 หน้าเริ่มต้น -->
+  <section id="welcome" class="screen active">
+    <div class="hero card">
+      <div class="hero-art" aria-hidden="true"><span class="h-snake">🐍</span><span class="h-dice">🎲</span><span class="h-ladder">🪜</span><span class="h-pc">💻</span></div>
+      <h1 class="title"><small>COMPUTER</small><br>ADVENTURE</h1>
+      <p class="sub">ตะลุยบันไดงู พิชิตโลกคอมพิวเตอร์ 🐍💻</p>
+      <p class="lead">ทอยลูกเต๋า ปีนบันได หลบงู และตอบคำถามคอมพิวเตอร์พื้นฐานให้ถูก เพื่อไปถึงช่อง 100 ก่อนใคร!</p>
+      <div class="btn-col">
+        <button class="btn primary big" id="btnStart">เริ่มเกม 🚀</button>
+        <button class="btn" id="btnResume" hidden>เล่นต่อเกมที่บันทึกไว้ 💾</button>
+        <button class="btn" id="btnHow">วิธีเล่น 📖</button>
+        <button class="btn" id="btnKnow">ความรู้ที่ใช้ในเกม 💡</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4.2 ตั้งค่าผู้เล่น -->
+  <section id="setup" class="screen">
+    <div class="card setup">
+      <h2>👥 ตั้งค่าผู้เล่น</h2>
+      <p class="hint">เพิ่มผู้เล่น 2–6 คน แก้ชื่อได้ตามต้องการ ผู้เล่นคนแรกจะเริ่มเล่นก่อน</p>
+      <div id="setupList" class="plist-edit"></div>
+      <label class="penalty-box" for="penaltySel"><b>⚠️ บทลงโทษเมื่อตอบผิด</b>
+        <select id="penaltySel">
+          <option value="none">ไม่มีบทลงโทษ</option>
+          <option value="back12">ถอยหลัง 1–2 ช่อง</option>
+          <option value="random">สุ่มบทลงโทษ (ถอย 1–5 ช่อง หรือกลับจุดเริ่มต้น)</option>
+          <option value="start">กลับไปจุดเริ่มต้น (ช่อง 1)</option>
+        </select>
+      </label>
+      <p id="setupWarn" class="warn" role="alert"></p>
+      <div class="btn-row">
+        <button class="btn" id="btnBackHome">← กลับหน้าหลัก</button>
+        <button class="btn primary" id="btnGo">เริ่มผจญภัย 🎮</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5-9 หน้าเกม -->
+  <section id="game" class="screen">
+    <header class="topbar">
+      <strong class="mini">COMPUTER ADVENTURE 🐍💻</strong>
+      <nav class="menu" aria-label="เมนูควบคุมเกม">
+        <button class="btn sm" id="mPause">⏸️ หยุด</button>
+        <button class="btn sm" id="mPlayers">👥 ผู้เล่น</button>
+        <button class="btn sm" id="mRules">📖 กติกา</button>
+        <button class="btn sm" id="mSound" aria-pressed="false">🔇 เสียง: ปิด</button>
+        <button class="btn sm" id="mRestart">🔄 เริ่มใหม่</button>
+        <button class="btn sm" id="mHome">🏠 หน้าแรก</button>
+      </nav>
+    </header>
+
+    <div id="controlBar" class="card">
+      <div id="turnBanner"></div>
+      <div class="dock">
+        <div id="dice" aria-label="ลูกเต๋า"></div>
+        <div class="dock-btns">
+          <button class="btn primary big" id="rollBtn">ทอยลูกเต๋า 🎲</button>
+          <button class="btn accent" id="nextBtn">ผู้เล่นคนถัดไป ➡️</button>
+        </div>
+      </div>
+      <div id="msg" aria-live="polite"></div>
+    </div>
+
+    <div class="layout">
+      <div class="boardCol"><div id="boardWrap"><div id="board"></div></div></div>
+      <aside class="panel">
+        <div id="cards" class="cards"></div>
+        <div id="plist" class="card"></div>
+        <div class="card"><h3>📜 เหตุการณ์ล่าสุด</h3><ul id="log"></ul></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div id="overlay" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
+<div id="confetti" aria-hidden="true"></div>
+<script src="script.js"></script>
+</body>
+</html>
