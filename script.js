@@ -133,7 +133,7 @@ const RULES_HTML = `<h2>📖 วิธีเล่น</h2><ul class="rules">
 <li>ผลัดกันกด <b>ทอยลูกเต๋า 🎲</b> แล้วเดินตามแต้มที่ได้</li>
 <li>ตกช่องโคนบันได 🪜 ได้ขึ้นไปปลายบันได ตกช่องหัวงู 🐍 ถูกพาลงไปหางงู</li>
 <li>ตกช่อง 💡 จะมีคำถามคอมพิวเตอร์ ตอบถูกได้เดินหน้าเพิ่ม 2 ช่อง และได้ 10 คะแนนความรู้ ตอบผิดจะได้เห็นเฉลย และอาจถูกลงโทษตามโหมดที่เลือก (ถอยหลัง หรือกลับจุดเริ่มต้น)</li>
-<li>โบนัสและบทลงโทษจะไม่ทำให้เกิดคำถาม งู หรือบันไดซ้ำ</li>
+<li>ถ้าโบนัสหรือบทลงโทษพาไปตกช่องงู/บันได จะมีผลตามปกติ แต่จะไม่เกิดคำถามซ้ำ</li>
 <li>ถึงช่อง <b>100</b> ก่อนเป็นผู้ชนะ ถ้าแต้มเกิน 100 ต้องเดินถอยกลับตามแต้มที่เกิน</li>
 <li>กด <b>ผู้เล่นคนถัดไป</b> เมื่อจบตา</li></ul>
 <div class="modal-btns"><button class="btn primary" id="mClose">เข้าใจแล้ว</button></div>`;
@@ -352,20 +352,30 @@ async function roll() {
   await walk(p, movePath(p.pos, v));
   await resolve(p);
 }
-async function resolve(p) {
-  if (p.pos === 100) return win(p);
-  const L = CFG.LADDERS[p.pos], S = CFG.SNAKES[p.pos];
+// ตรวจและทำงานของบันไดหรืองู ณ ตำแหน่งปัจจุบัน คืนค่า true ถ้ามีเหตุการณ์เกิดขึ้น
+async function snakeLadder(p) {
+  const from = p.pos, L = CFG.LADDERS[from], S = CFG.SNAKES[from];
   if (L) {
-    const from = p.pos; setMsg('เยี่ยมเลย! คุณได้ปีนบันไดขึ้นไปอีกขั้น! 🚀', 'good'); addLog(`${p.name} ปีนบันไดจากช่อง ${from} ไปช่อง ${L}`);
+    setMsg('เยี่ยมเลย! คุณได้ปีนบันไดขึ้นไปอีกขั้น! 🚀', 'good'); addLog(`${p.name} ปีนบันไดจากช่อง ${from} ไปช่อง ${L}`);
     Snd.ladder(); fxBurst(from, ['🪜', '✨', '⭐']); await slide(p, L, 1100); fxBurst(L, ['🚀', '⭐', '✨']);
-  } else if (S) {
-    const from = p.pos; setMsg('โอ้ไม่นะ! 🐍 คุณถูกงูยักษ์พาลงไปแล้ว!', 'bad'); addLog(`${p.name} ถูกงูพาลงจากช่อง ${from} ไปช่อง ${S}`);
+    return true;
+  }
+  if (S) {
+    setMsg('โอ้ไม่นะ! 🐍 คุณถูกงูยักษ์พาลงไปแล้ว!', 'bad'); addLog(`${p.name} ถูกงูพาลงจากช่อง ${from} ไปช่อง ${S}`);
     Snd.snake(); shakeBoard(); fxBurst(from, ['🐍', '💥', '💫']);
     const sn = document.getElementById('sn' + from); sn && sn.classList.add('hit');
     await wait(D(500)); await slide(p, S, 1400); sn && sn.classList.remove('hit');
-  } else if (CFG.KNOW.includes(p.pos)) {
-    await quiz(p);
+    return true;
+  }
+  return false;
+}
+async function resolve(p) {
+  if (p.pos === 100) return win(p);
+  const hit = await snakeLadder(p);
+  if (!hit && CFG.KNOW.includes(p.pos)) {
+    await quiz(p);                         // quiz จบแล้ว ผู้เล่นอาจเดินโบนัสหรือถอยหลังไปตกช่องอื่น
     if (p.pos === 100) return win(p);
+    await snakeLadder(p);                  // ตกช่องงู/บันไดจากโบนัสหรือบทลงโทษ ต้องทำงานด้วย (ไม่ถามคำถามซ้ำ)
   }
   endTurn();
 }
@@ -415,7 +425,7 @@ function quiz(p) {
       renderAll(); const go = $('#qGo'); go.focus();
       go.onclick = async () => {
         go.disabled = true; closeModal();
-        if (ok && p.pos + CFG.BONUS <= 100) {               // โบนัสไม่ตรวจงู/บันได/คำถามซ้ำ
+        if (ok && p.pos + CFG.BONUS <= 100) {               // โบนัส: เดินเสร็จแล้วระบบจะตรวจงู/บันไดต่อใน resolve (ไม่ถามซ้ำ)
           G.status = 'moving'; renderAll(); setMsg('ตอบถูก! เดินหน้า 2 ช่อง ⭐', 'good');
           await walk(p, Array.from({length: CFG.BONUS}, (_, i) => p.pos + 1 + i));
         } else if (pen) {
